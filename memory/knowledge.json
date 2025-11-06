@@ -1,0 +1,15 @@
+{
+  "ip_records": {},
+  "behavioral_stats": {
+    "total_requests": 0,
+    "blocked_requests": 0,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "confidence_history": []
+  },
+  "learning_parameters": {
+    "decision_threshold": 0.7,
+    "adaptation_rate": 0.01
+  },
+  "last_updated": "2024-01-01T00:00:00"
+}

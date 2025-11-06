@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAD Defender - Autonomous Bot Detection</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray: #6b7280;
+            --light-bg: #f8fafc;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light-bg);
+            color: #1f2937;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--danger));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .card h2 {
+            margin-bottom: 1rem;
+            color: #374151;
+            font-size: 1.25rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: monospace;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .status-indicator {
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .status-allow {
+            background: #dcfce7;
+            color: #166534;
+            border: 2px solid var(--success);
+        }
+        
+        .status-block {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 2px solid var(--danger);
+        }
+        
+        .reasoning-list {
+            list-style: none;
+        }
+        
+        .reasoning-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            border-left: 4px solid var(--gray);
+        }
+        
+        .reasoning-risk {
+            border-left-color: var(--danger);
+        }
+        
+        .reasoning-safe {
+            border-left-color: var(--success);
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .metric-label {
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+        
+        .test-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .log-entry {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: #f8fafc;
+            border-radius: 6px;
+            border-left: 4px solid var(--gray);
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+        
+        .log-allow {
+            border-left-color: var(--success);
+        }
+        
+        .log-block {
+            border-left-color: var(--danger);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 BAD Defender</h1>
+            <p class="subtitle">Bot & Anomaly Detection Defender - Autonomous AI Security System</p>
+        </div>
+        
+        <div class="grid">
+            <div class="card">
+                <h2>🔍 Request Analysis</h2>
+                
+                <div class="form-group">
+                    <label for="ipAddress">IP Address</label>
+                    <input type="text" id="ipAddress" placeholder="e.g., 192.168.1.1" value="8.8.8.8">
+                </div>
+                
+                <div class="form-group">
+                    <label for="userAgent">User Agent</label>
+                    <textarea id="userAgent" placeholder="Enter user agent string">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="headers">HTTP Headers (JSON)</label>
+                    <textarea id="headers" placeholder='{"accept": "text/html", "accept-language": "en-US"}'>{"accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8", "accept-language": "en-US,en;q=0.5", "accept-encoding": "gzip, deflate, br", "dnt": "1", "connection": "keep-alive"}</textarea>
+                </div>
+                
+                <button class="btn" onclick="analyzeRequest()">Analyze Request</button>
+                <button class="btn btn-success" onclick="useRealClient()">Use My Real IP</button>
+                
+                <div id="result" class="hidden">
+                    <div id="statusIndicator" class="status-indicator">
+                    </div>
+                    
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-value" id="riskScore">0.0</div>
+                            <div class="metric-label">Risk Score</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="confidence">0%</div>
+                            <div class="metric-label">Confidence</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="ispType">Unknown</div>
+                            <div class="metric-label">ISP Type</div>
+                        </div>
+                    </div>
+                    
+                    <h3>Reasoning</h3>
+                    <ul class="reasoning-list" id="reasoningList">
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>🧪 Testing & Simulation</h2>
+                
+                <div class="test-controls">
+                    <button class="btn" onclick="runQuickTest()">Quick Test</button>
+                    <button class="btn btn-danger" id="stressTestBtn" onclick="toggleStressTest()">Start Stress Test</button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="testPreset">Test Presets</label>
+                    <select id="testPreset" onchange="loadTestPreset()">
+                        <option value="">Select a test scenario...</option>
+                        <option value="residential">Residential User (Legitimate)</option>
+                        <option value="datacenter">Datacenter Server</option>
+                        <option value="vpn">VPN Connection</option>
+                        <option value="headless">Headless Browser</option>
+                        <option value="python">Python Script</option>
+                    </select>
+                </div>
+                
+                <h3>Test Results</h3>
+                <div id="testResults">
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>📊 System Metrics</h2>
+            <div class="metrics-grid" id="systemMetrics">
+                <div class="metric-card">
+                    <div class="metric-value">-</div>
+                    <div class="metric-label">Total Decisions</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">-</div>
+                    <div class="metric-label">Block Rate</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">-</div>
+                    <div class="metric-label">Avg Confidence</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">-</div>
+                    <div class="metric-label">System Status</div>
+                </div>
+            </div>
+            <button class="btn" onclick="refreshMetrics()">Refresh Metrics</button>
+        </div>
+        
+        <div class="card">
+            <h2>📋 Recent Activity</h2>
+            <div id="activityLog">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const testPresets = {
+            residential: {
+                ip: "192.168.1.100",
+                userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36",
+                headers: {
+                    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+                    "accept-language": "en-US,en;q=0.5",
+                    "accept-encoding": "gzip, deflate, br",
+                    "dnt": "1",
+                    "upgrade-insecure-requests": "1",
+                    "sec-fetch-dest": "document",
+                    "sec-fetch-mode": "navigate",
+                    "sec-fetch-site": "none"
+                }
+            },
+            datacenter: {
+                ip: "54.240.192.1",
+                userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36",
+                headers: {
+                    "accept": "*/*",
+                    "accept-encoding": "gzip, deflate"
+                }
+            },
+            vpn: {
+                ip: "185.159.157.1",
+                userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36",
+                headers: {
+                    "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "accept-language": "en-US,en;q=0.5"
+                }
+            },
+            headless: {
+                ip: "74.125.82.1",
+                userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/119.0.0.0 Safari/537.36",
+                headers: {
+                    "accept": "*/*",
+                    "accept-encoding": "gzip, deflate, br"
+                }
+            },
+            python: {
+                ip: "203.0.113.1",
+                userAgent: "python-requests/2.31.0",
+                headers: {
+                    "accept": "*/*",
+                    "accept-encoding": "gzip, deflate"
+                }
+            }
+        };
+
+        let stressTestInterval = null;
+
+        function loadTestPreset() {
+            const preset = document.getElementById('testPreset').value;
+            if (preset && testPresets[preset]) {
+                const data = testPresets[preset];
+                document.getElementById('ipAddress').value = data.ip;
+                document.getElementById('userAgent').value = data.userAgent;
+                document.getElementById('headers').value = JSON.stringify(data.headers, null, 2);
+            }
+        }
+
+        async function analyzeRequest() {
+            const ip = document.getElementById('ipAddress').value;
+            const userAgent = document.getElementById('userAgent').value;
+            const headersText = document.getElementById('headers').value;
+            
+            let headers = {};
+            try {
+                headers = JSON.parse(headersText);
+            } catch (e) {
+                alert('Invalid JSON in headers field');
+                return;
+            }
+            
+            const requestData = {
+                ip_address: ip,
+                user_agent: userAgent,
+                headers: headers,
+                request_path: "/",
+                http_method: "GET"
+            };
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/detect_bot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const result = await response.json();
+                displayResult(result);
+                refreshMetrics();
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Analysis failed: ' + error.message);
+            }
+        }
+
+        async function useRealClient() {
+            try {
+                const response = await fetch('/api/get_client_ip');
+                const clientInfo = await response.json();
+                
+                document.getElementById('ipAddress').value = clientInfo.client_ip;
+                document.getElementById('userAgent').value = clientInfo.user_agent || '';
+                document.getElementById('headers').value = JSON.stringify(clientInfo.headers_received, null, 2);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to get client info: ' + error.message);
+            }
+        }
+
+        function displayResult(result) {
+            const resultDiv = document.getElementById('result');
+            const statusIndicator = document.getElementById('statusIndicator');
+            const riskScore = document.getElementById('riskScore');
+            const confidence = document.getElementById('confidence');
+            const ispType = document.getElementById('ispType');
+            const reasoningList = document.getElementById('reasoningList');
+            
+            statusIndicator.className = `status-indicator ${result.decision === 'ALLOW' ? 'status-allow' : 'status-block'}`;
+            statusIndicator.innerHTML = result.decision === 'ALLOW' ? 
+                '✅ ALLOW - Legitimate Traffic' : 
+                '❌ BLOCK - Suspicious Activity Detected';
+            
+            riskScore.textContent = result.risk_score.toFixed(2);
+            confidence.textContent = `${(result.confidence * 100).toFixed(1)}%`;
+            ispType.textContent = result.isp_type;
+            
+            reasoningList.innerHTML = '';
+            result.reasoning.forEach(reason => {
+                const li = document.createElement('li');
+                li.className = 'reasoning-item';
+                li.textContent = reason;
+                reasoningList.appendChild(li);
+            });
+            
+            resultDiv.classList.remove('hidden');
+        }
+
+        function showLoading() {
+            const statusIndicator = document.getElementById('statusIndicator');
+            statusIndicator.className = 'status-indicator';
+            statusIndicator.innerHTML = '<div class="spinner"></div>Analyzing request...';
+            document.getElementById('result').classList.remove('hidden');
+        }
+
+        async function runQuickTest() {
+            const tests = Object.entries(testPresets);
+            const testResults = document.getElementById('testResults');
+            testResults.innerHTML = '<div class="log-entry">Running tests...</div>';
+            
+            for (const [name, preset] of tests) {
+                const requestData = {
+                    ip_address: preset.ip,
+                    user_agent: preset.userAgent,
+                    headers: preset.headers,
+                    request_path: "/",
+                    http_method: "GET"
+                };
+                
+                try {
+                    const response = await fetch('/api/detect_bot', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(requestData)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    const logEntry = document.createElement('div');
+                    logEntry.className = `log-entry ${result.decision === 'ALLOW' ? 'log-allow' : 'log-block'}`;
+                    logEntry.innerHTML = `
+                        <strong>${name}</strong> - ${result.decision} 
+                        (Risk: ${result.risk_score.toFixed(2)}, Confidence: ${(result.confidence * 100).toFixed(1)}%)
+                        <br><small>IP: ${preset.ip} • ISP: ${result.isp_type}</small>
+                    `;
+                    
+                    testResults.appendChild(logEntry);
+                    
+                } catch (error) {
+                    console.error(`Test ${name} failed:`, error);
+                }
+            }
+        }
+
+        function toggleStressTest() {
+            const btn = document.getElementById('stressTestBtn');
+            
+            if (stressTestInterval) {
+                clearInterval(stressTestInterval);
+                stressTestInterval = null;
+                btn.textContent = 'Start Stress Test';
+                btn.classList.remove('btn-success');
+                btn.classList.add('btn-danger');
+            } else {
+                btn.textContent = 'Stop Stress Test';
+                btn.classList.remove('btn-danger');
+                btn.classList.add('btn-success');
+                stressTestInterval = setInterval(runStressTest, 1000);
+            }
+        }
+
+        async function runStressTest() {
+            const presets = Object.values(testPresets);
+            const randomPreset = presets[Math.floor(Math.random() * presets.length)];
+            
+            const requestData = {
+                ip_address: `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`,
+                user_agent: randomPreset.userAgent,
+                headers: randomPreset.headers,
+                request_path: "/",
+                http_method: "GET"
+            };
+            
+            try {
+                await fetch('/api/detect_bot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (Math.random() < 0.2) {
+                    refreshMetrics();
+                }
+                
+            } catch (error) {
+                console.error('Stress test request failed:', error);
+            }
+        }
+
+        async function refreshMetrics() {
+            try {
+                const response = await fetch('/api/metrics');
+                const metrics = await response.json();
+                
+                const metricsGrid = document.getElementById('systemMetrics');
+                metricsGrid.innerHTML = `
+                    <div class="metric-card">
+                        <div class="metric-value">${metrics.decisions_made}</div>
+                        <div class="metric-label">Total Decisions</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">${(metrics.block_ratio * 100).toFixed(1)}%</div>
+                        <div class="metric-label">Block Rate</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">${(metrics.average_confidence * 100).toFixed(1)}%</div>
+                        <div class="metric-label">Avg Confidence</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">${metrics.system_status}</div>
+                        <div class="metric-label">System Status</div>
+                    </div>
+                `;
+                
+                const activityLog = document.getElementById('activityLog');
+                activityLog.innerHTML = '';
+                
+                metrics.recent_activity.slice(-10).reverse().forEach(activity => {
+                    const logEntry = document.createElement('div');
+                    logEntry.className = `log-entry ${activity.decision === 'ALLOW' ? 'log-allow' : 'log-block'}`;
+                    logEntry.innerHTML = `
+                        <strong>${activity.decision}</strong> - ${activity.ip}
+                        <br><small>Risk: ${activity.risk_score.toFixed(2)} • Confidence: ${(activity.confidence * 100).toFixed(1)}%</small>
+                        <br><small>${new Date(activity.timestamp).toLocaleTimeString()}</small>
+                    `;
+                    activityLog.appendChild(logEntry);
+                });
+                
+            } catch (error) {
+                console.error('Failed to refresh metrics:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshMetrics();
+        });
+    </script>
+</body>
+</html>
